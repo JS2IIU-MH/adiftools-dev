@@ -3,7 +3,7 @@ import pandas as pd
 
 try:
     from adiftools.errors import AdifParserError
-except ModuleNotFoundError or ImportError:
+except ImportError:
     from errors import AdifParserError
 
 
@@ -12,10 +12,12 @@ def monthly_qso(df, fname):
     if len(df) < 0:
         raise AdifParserError('Empty adif data')
 
+    # work on a copy so that the caller's DataFrame is not modified
+    df = df.copy()
     df['QSO_DATE'] = pd.to_datetime(df['QSO_DATE'])
     df['QSO_DATE'] = df['QSO_DATE'].dt.to_period('M')
     df = df.groupby('QSO_DATE').size().reset_index(name='counts')
-    df.set_index('QSO_DATE', inplace=True)
+    df = df.set_index('QSO_DATE')
 
     fig, ax = plt.subplots(figsize=(12, 6))
     bar = ax.bar(df.index.astype(str), df['counts'])
@@ -76,6 +78,8 @@ def monthly_band_qso(df, fname):
         raise ValueError('BAND column not found in DataFrame')
 
     from pandas.api.types import PeriodDtype
+    # work on a copy so that the caller's DataFrame is not modified
+    df = df.copy()
     if isinstance(df['QSO_DATE'].dtype, PeriodDtype):
         df['QSO_DATE'] = df['QSO_DATE'].dt.to_timestamp()
     else:

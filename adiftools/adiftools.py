@@ -7,22 +7,22 @@ import pandas as pd
 
 try:
     from adiftools.errors import AdifParserError
-except ModuleNotFoundError or ImportError:
+except ImportError:
     from errors import AdifParserError
 
 try:
     from adiftools.adifgraph import monthly_qso, band_percentage
-except ModuleNotFoundError or ImportError:
+except ImportError:
     from adifgraph import monthly_qso, band_percentage
 
 try:
     from adiftools.gridlocator import gl_to_latlon, latlon_to_gl, get_distance
-except ModuleNotFoundError or ImportError:
+except ImportError:
     from gridlocator import gl_to_latlon, latlon_to_gl, get_distance
 
 try:
     from adiftools.callsign import is_ja_call, get_area_num
-except ModuleNotFoundError or ImportError:
+except ImportError:
     from callsign import is_ja_call, get_area_num
 
 
@@ -166,6 +166,9 @@ class ADIFParser():
             for i in range(len(self.df_adif)):
                 record = self.df_adif.iloc[i].to_dict()
                 for key, value in record.items():
+                    # skip missing fields instead of writing 'nan'
+                    if pd.isna(value):
+                        continue
                     f.write(f'<{key}:{len(str(value))}>{str(value)} ')
                 f.write('<EOR>\n')
 

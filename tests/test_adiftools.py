@@ -1,6 +1,7 @@
 import pytest
 
 from adiftools import adiftools
+from adiftools import adifgraph
 
 
 @pytest.fixture
@@ -92,6 +93,27 @@ def test_plot_monthly(prep_instance, tmp_path):
     out = tmp_path / 'monthly_qso_test.png'
     prep_instance.plot_monthly(str(out))
     assert out.exists()
+
+
+def test_to_adi_skips_missing_values(prep_instance, tmp_path):
+    ''' missing fields must not be written as 'nan' '''
+    assert prep_instance.df_adif.isna().any().any()
+    out = tmp_path / 'sample_out_missing.adi'
+    prep_instance.to_adi(str(out))
+    assert ':3>nan' not in out.read_text().lower()
+
+
+def test_plot_does_not_modify_dataframe(prep_instance, tmp_path):
+    ''' plotting must leave df_adif unchanged, so to_adi keeps dates '''
+    before = prep_instance.df_adif.copy()
+    prep_instance.plot_monthly(str(tmp_path / 'monthly.png'))
+    adifgraph.monthly_band_qso(prep_instance.df_adif,
+                               str(tmp_path / 'monthly_band.png'))
+    assert prep_instance.df_adif.equals(before)
+
+    out = tmp_path / 'after_plot.adi'
+    prep_instance.to_adi(str(out))
+    assert '<QSO_DATE:8>' in out.read_text()
 
 
 def test_plot_band_percentage(prep_instance, tmp_path):

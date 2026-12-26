@@ -71,6 +71,7 @@ This tool allows you to easily load all QSO data from an ADIF file into a pandas
 - **Load Pickle data**
   - Provides a way to read ADIF data once it has been loaded by ADIFParser and saved in a pickle file.
   - The read_pickle method does not check whether the QSO data is saved in the read pickle file.
+  - A pickle file written with pandas 3.x cannot be read with pandas 2.x. Use the same major version of pandas to write and read pickle files.
   - Call signature:
     ```python
     ADIFParser.read_pickle(file_path)
@@ -83,6 +84,7 @@ This tool allows you to easily load all QSO data from an ADIF file into a pandas
       - The created `pandas DataFrame` instance includes QSO data from the ADIF file.
 
 - **Save ADIF data as excel file**: Save the DataFrame with the ADIF loaded to an excel file.
+  - This method requires `openpyxl`. Install it with `pip install "adiftools[excel]"` or `pip install openpyxl`.
   - Call signature:
     ```python
     ADIFParser.to_excel(file_path)
@@ -238,7 +240,7 @@ Note: `adiftools` does not support ADX file format at this moment.
 
 ## Install
 
-adiftools has been tested against Python 3.11, 3.12, and 3.13. It may work with Python 3 prior to 3.10, but we recommend using 3.11 or higher versions.
+adiftools requires Python 3.11 or higher. It has been tested against Python 3.11, 3.12, 3.13, and 3.14, with pandas 2.x and 3.x.
 
 It is recommended to create a virtual environment and install adiftools inside the virtual environment.
 
@@ -287,6 +289,7 @@ adiftools requires the following Python packages (recommended versions):
 - [numpy](https://numpy.org/doc/stable/index.html)
 - [matplotlib](https://matplotlib.org) (>=3.5)
 - [GeographicLib API](https://geographiclib.sourceforge.io/Python/doc/code.html)
+- [openpyxl](https://openpyxl.readthedocs.io/) (optional, only for `to_excel`)
 
 You can install all dependencies with:
 ```sh

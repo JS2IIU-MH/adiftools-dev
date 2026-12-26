@@ -16,7 +16,9 @@ setup(
         include=['adiftools', 'adiftools.*'],
         exclude=['test/']),
     # package_dir = {"": "adiftools"},
-    install_requires=open('requirements.txt').readlines(),
+    python_requires='>=3.11',
+    install_requires=open('requirements.txt').read().split(),
+    extras_require={'excel': ['openpyxl']},
     keywords=['adif'],
     license='MIT',
 )
