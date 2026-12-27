@@ -10,14 +10,16 @@ runs:
     - name: Checkout
       uses: actions/checkout@v4
     - name: Set the Python version
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
         python-version: ${{ inputs.python-version }}
     - name: Set the site package path to the environment variables
-      run: python -c "import site; print(f'site-packages-path={site.getsitepackages()[0]}')" >> $GITHUB_ENV
+      run: |
+        python -c "import site; print(f'site-packages-path={site.getsitepackages()[0]}')" >> $GITHUB_ENV
+        python -c "import os, sys; print(f'python-bin-path={os.path.dirname(sys.executable)}')" >> $GITHUB_ENV
       shell: bash
     - name: Set the Python package cache
-      uses: actions/cache@v3
+      uses: actions/cache@v4
       id: pip_cache
       with:
         path: ${{ env.site-packages-path }}
@@ -36,7 +38,7 @@ runs:
       shell: bash
     - name: Set the bin cache if there is no site-packages cache
       if: steps.pip_cache.outputs.cache-hit != 'true'
-      uses: actions/cache@v3
+      uses: actions/cache@v4
       with:
-        path: /opt/hostedtoolcache/Python/${{ inputs.python-version }}/x64/bin/
+        path: ${{ env.python-bin-path }}
         key: ${{ runner.os }}-bin-cache-${{ env.site-packages-path }}-${{ hashFiles('**/requirements.txt') }}
